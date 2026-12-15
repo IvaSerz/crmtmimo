@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Доступ · ТИМиМО / КАИРО</title>
+{% include "head.html" %}</head>
+<body class="access"><main><header>{% include "brand.html" %}{% include "theme.html" %}</header>
+{% if error %}<p role="alert">{% if error == "rate_limited" %}Слишком много попыток. Повторите через пять минут.{% elif error == "invalid_input" %}Проверьте поля и сложность пароля.{% else %}Доступ не подтверждён. Проверьте данные и срок действия кода или войдите заново.{% endif %}</p>{% endif %}
+{% if accepted %}<p role="status">Запрос принят. Проверьте почту получателя, если адрес подходит для операции.</p>{% endif %}
+{% if changed %}<p role="status">Пароль изменён. Войдите заново.</p>{% endif %}
+{% if joined %}<p role="status">Вы добавлены в организацию.</p>{% endif %}
+{% if backup_codes %}<section><h2>Сохраните резервные коды</h2><p>Каждый код действует один раз. После перехода на другую страницу этот список исчезнет.</p>
+{% for item in backup_codes %}<code>{{ item }}</code><br>{% endfor %}</section>{% endif %}
+{% if request.user.is_authenticated %}
+<p><a href="/">В рабочую область →</a></p><h1>Безопасность аккаунта</h1><p>{{ request.user.email }}</p>
+<form action="/auth/logout/" method="post">{% include "accounts/fields.html" %}<button>Выйти</button></form>
+<section><h2>Активные сессии</h2>
+{% for row in sessions %}<form action="/auth/revoke/" method="post">{% include "accounts/fields.html" %}
+<input name="id" type="hidden" value="{{ row.id }}">
+<p>{{ row.started|date:"d.m.Y H:i:s" }} UTC {% if row.current %}· текущая{% endif %} {% if row.verified %}· 2FA{% endif %}</p>
+{% if not row.current %}<button>Завершить сессию</button>{% endif %}</form>{% endfor %}</section>
+{% if organizations %}<details><summary>Пригласить участника</summary>
+<form action="/auth/invite/" method="post">{% include "accounts/fields.html" %}
+<label>Организация<select name="organization">{% for org in organizations %}<option value="{{ org.id }}">{{ org.name }}</option>{% endfor %}</select></label>
+<label>Электронная почта<input type="email" name="email" required></label><button>Пригласить</button></form></details>{% endif %}
+{% for row in sessions %}{% if row.current and row.verified %}
+<details><summary>Заменить резервные коды</summary><p>Старые коды перестанут действовать. Требуется вход с 2FA за последние 15 минут.</p>
+<form method="post" action="/auth/codes/">{% include "accounts/fields.html" %}<label>Текущий пароль<input name="password" type="password" autocomplete="current-password" required></label><button>Заменить все коды</button></form></details>
+{% endif %}{% endfor %}
+{% elif step == "email" %}
+<h1>Подтвердите почту</h1><p>Введите код из письма. На настройку второго фактора есть пять минут с момента входа.</p>
+<form method="post" action="/auth/setup/">{% include "accounts/fields.html" %}<label>Код из письма<input name="token" autocomplete="one-time-code" required></label><button>Продолжить</button></form>
+{% elif step == "factor" or step == "confirm" %}
+<h1>Второй фактор</h1>{% if secret %}<p>Добавьте в приложение-аутентификатор ключ для одноразовых кодов по времени.</p><code>{{ secret }}</code>{% endif %}
+<form method="post" action="/auth/verify/">{% include "accounts/fields.html" %}
+<label>Код из приложения{% if not secret %} или резервный код{% endif %}<input name="code" autocomplete="one-time-code" required></label><button>Подтвердить</button></form>
+{% else %}
+<h1>Вход в систему</h1>
+<form method="post" action="/auth/login/">{% include "accounts/fields.html" %}
+<label>Электронная почта<input type="email" name="email" autocomplete="username" required></label>
+<label>Пароль<input name="password" type="password" autocomplete="current-password" required></label>
+<label><input type="checkbox" name="enroll" value="1"> Настроить двухфакторную защиту</label><button>Войти</button></form>
+<details><summary>Восстановить доступ</summary>
+<form method="post" action="/auth/reset/">{% include "accounts/fields.html" %}<label>Электронная почта<input name="email" type="email" required></label><button>Запросить код</button></form>
+<form method="post" action="/auth/reset-confirm/">{% include "accounts/fields.html" %}<label>Код из письма<input name="token" required></label><label>Новый пароль<input name="password" type="password" autocomplete="new-password" required></label><button>Сменить пароль</button></form></details>
+{% endif %}
+{% if not step or request.user.is_authenticated %}
+<details><summary>Принять приглашение</summary>
+<form action="/auth/accept/" method="post">{% include "accounts/fields.html" %}
+<label>Код приглашения<input name="token" required></label>
+{% if not request.user.is_authenticated %}<p>Если аккаунт уже есть, сначала войдите в него.</p><label>Пароль для нового аккаунта<input name="password" type="password" autocomplete="new-password" required></label>{% endif %}
+<button>Присоединиться</button></form></details>
+{% else %}<p><a href="/auth/">Начать заново</a></p>{% endif %}
+</main></body></html>
+

@@ -1,0 +1,49 @@
+name: checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.10', '3.11']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pip check
+      - run: echo "DJANGO_SECRET_KEY=$(python -c 'import secrets; print(secrets.token_urlsafe(64))')" >> "$GITHUB_ENV"
+      - run: python manage.py check
+      - run: python manage.py spectacular --api-version v1 --validate --fail-on-warn --file openapi-ci.yaml
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py migrate --noinput
+      - run: python -m pytest
+      - name: MCP stdio in isolated environment
+        if: matrix.python == '3.11'
+        run: |
+          python -m venv .venv-mcp
+          .venv-mcp/bin/python -m pip install -r requirements-mcp.txt
+          .venv-mcp/bin/python -m pip check
+          .venv-mcp/bin/python tests/mcp_stdio.py
+      - uses: actions/setup-node@v4
+        if: matrix.python == '3.11'
+        with:
+          node-version: '22'
+          cache: npm
+      - if: matrix.python == '3.11'
+        run: |
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+      - name: Core E on disposable PostgreSQL 16
+        if: matrix.python == '3.11'
+        env:
+          KAIRO_PG_BIN: /usr/lib/postgresql/16/bin
+        run: |
+          python -m pip install -r requirements-postgres.txt
+          python -m pip check
+          python tests/acceptance/run.py

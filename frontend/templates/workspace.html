@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} · {{ org.name }} · КАИРО</title>{% include "head.html" %}</head>
+<body hx-history="false">
+<a class="skip" href="#content">К содержимому</a>
+<div id="shade" hidden></div>
+<aside id="side" aria-label="Боковая панель">
+<header>{% include "brand.html" %}<button class="mobile" id="close" aria-label="Закрыть меню"><i data-lucide="x"></i></button></header>
+<button class="switch" data-open="spaces" aria-label="Сменить организацию" title="Сменить организацию"><span class="emblem"><i data-lucide="building-2"></i></span><strong>{{ org.name }}</strong><i class="end" data-lucide="chevrons-up-down"></i></button>
+<button class="search" data-open="palette" aria-label="Поиск" title="Поиск"><i data-lucide="search"></i><span>Поиск</span><kbd>Ctrl K</kbd></button>
+<nav aria-label="Разделы"><h2>Рабочая область</h2>{% include "nav.html" with links=nav %}
+{% if admin %}<h2>Управление</h2>{% include "nav.html" with links=admin %}{% endif %}</nav>
+<a class="account" href="/auth/" title="Настройки аккаунта" aria-label="Настройки аккаунта"><span class="avatar">{{ request.user.email|first|upper }}</span><div>{{ request.user.email }}<small>Мой аккаунт</small></div><i class="end" data-lucide="settings"></i></a>
+<div id="resize" tabindex="0" role="separator" aria-label="Ширина панели" aria-orientation="vertical" aria-valuemin="222" aria-valuemax="360"></div>
+</aside>
+<div id="work"><header class="bar"><button id="toggle" aria-controls="side" aria-label="Меню"><i data-lucide="panel-left"></i></button>
+<span>{{ org.name }}</span><i data-lucide="chevron-right"></i><strong>{{ title }}</strong>{% include "theme.html" %}</header>
+<main id="content" tabindex="-1">
+{% if team %}<a href="./">← Все команды</a>{% endif %}
+<header><h1>{{ title }}</h1>{% if create_team and not team and section == 'teams' or create_team and section == 'overview' %}
+<button class="primary" data-open="create"><i data-lucide="plus"></i>Создать команду</button>{% endif %}
+{% if can_assign %}<a class="primary" href="?new=1">Создать задачу</a>{% endif %}</header>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+{% if month_count != None %}<p class="muted">Принято с начала месяца (UTC) · <strong>{{ month_count }}</strong></p>{% endif %}
+{% if section == "overview" %}{% include "overview.html" %}
+{% elif item or choosing or new_team %}{% include "task.html" %}
+{% else %}
+<section><header><h2>{% if team and kind == "members" %}Участники{% elif section == "files" and not team %}Команды{% else %}Всего{% endif %} · {{ total }}</h2>
+{% if searchable %}<form class="filter" method="get">{% if team %}<input type="hidden" name="team" value="{{ team.id }}">{% endif %}<input type="search" aria-label="Поиск в списке" placeholder="Поиск в списке" name="q" maxlength="120" value="{{ q }}"><button aria-label="Найти"><i data-lucide="search"></i></button></form>{% endif %}</header>
+{% include "rows.html" with items=rows type=kind %}
+{% if previous or more %}<header>{% if previous %}<a href="?q={{ q|urlencode }}&page={{ previous }}{% if team %}&team={{ team.id }}{% endif %}">Назад</a>{% endif %}{{ number }}{% if more %}<a href="?q={{ q|urlencode }}&page={{ number|add:1 }}{% if team %}&team={{ team.id }}{% endif %}">Далее</a>{% endif %}</header>{% endif %}</section>
+{% endif %}</main></div>
+<dialog id="spaces" aria-label="Организации"><header><h2>Организации</h2>{% include "close.html" %}</header>
+{% for space in spaces %}<a class="row" href="/w/{{ space.id }}/overview/"><i data-lucide="building-2"></i>{{ space.name }}{% if space.id == org.id %}<i class="end" data-lucide="check"></i>{% endif %}</a>{% endfor %}
+{% if create_org %}{% include "orgform.html" %}{% endif %}</dialog>
+{% if create_team %}<dialog id="create" aria-label="Создать команду"><header><h2>Создать команду</h2>{% include "close.html" %}</header>
+<form method="post" action="{{ base }}teams/">{% csrf_token %}<label>Название команды<input autofocus name="name" maxlength="120" required pattern=".*\S.*"></label><button class="primary">Создать</button></form></dialog>{% endif %}
+<dialog id="palette" aria-label="Поиск"><header><h2>Поиск</h2>{% include "close.html" %}</header>
+<input autofocus type="search" name="q" aria-label="Поиск по рабочей области" maxlength="120" placeholder="Раздел, команда или участник" hx-get="{{ base }}search/" hx-trigger="input changed delay:180ms, refresh" hx-target="#results" hx-sync="this:replace">
+<small class="htmx-indicator" role="status">Идёт поиск…</small><div id="results" aria-live="polite"></div></dialog>
+</body></html>

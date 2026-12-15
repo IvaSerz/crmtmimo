@@ -1,0 +1,17 @@
+.venv*/
+.env*
+!.env.example
+*.sqlite3*
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+private/
+backups/
+*.kairo
+*.log
+.idea/
+.vscode/
+node_modules/
+test-results/
+playwright-report/

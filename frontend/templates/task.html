@@ -1,0 +1,29 @@
+<a href="./">← К списку задач</a>
+<section class="task">
+{% if item %}
+<small>{{ item.team_name }} · {{ item.created_at|date:"j E Y, H:i" }} UTC</small>
+<h2>{{ item.title }}</h2>
+<h3>Ожидаемый результат</h3>
+<p>{{ item.expected_result|linebreaksbr }}</p>
+<h3>Исполнители</h3>
+{% for email in assignees %}<div class="row"><span class="avatar">{{ email|first|upper }}</span>{{ email }}</div>{% empty %}Нет действующих назначений{% endfor %}
+{% include "revisions.html" %}
+{% include "reviews.html" %}
+{% elif new_team %}
+<h2>Новая задача · {{ new_team.name }}</h2>
+{% if candidates %}
+<form method="post" action="./">{% csrf_token %}
+<input type="hidden" name="team" value="{{ new_team.id }}">
+<label>Название задачи<input required maxlength="180" name="title" value="{{ request.POST.title }}"></label>
+<label>Ожидаемый результат<textarea name="expected_result" required maxlength="4000" rows="5" placeholder="Что нужно подготовить и как проверить результат">{{ request.POST.expected_result }}</textarea></label>
+<fieldset><legend>Исполнители</legend><small>Выберите одного или нескольких участников команды.</small>
+{% for id,email in candidates %}<label><input type="checkbox" name="assignees" value="{{ id }}" {% if id|stringformat:"s" in selected %}checked{% endif %}> {{ email }}</label>{% endfor %}
+</fieldset>
+<button class="primary">Поставить задачу</button>
+</form>
+{% else %}<p>В команде нет других участников с правом чтения команды.</p>{% endif %}
+{% else %}
+<h2>Выберите команду</h2>
+{% for id,name in choices %}<a class="row" href="?new=1&team={{ id }}">{{ name }}</a>{% empty %}Нет доступных команд{% endfor %}
+{% endif %}
+</section>

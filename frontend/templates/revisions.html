@@ -1,0 +1,32 @@
+<h3>Сдача результата</h3>
+{% if options and not newer %}
+{% if options.upload %}
+<details {% if not options.files %}open{% endif %}><summary>Загрузить доказательство</summary>
+<form method="post" enctype="multipart/form-data" action="{{ card_url }}">{% csrf_token %}
+<input type="hidden" name="action" value="upload">
+<label>Файл команды<input type="file" name="file" required></label>
+<small>До 5 МБ. Загруженный файл будет доступен всем, кто может читать файлы команды.</small>
+<button class="primary">Отправить на проверку</button>
+</form></details>
+{% endif %}
+{% if request.GET.uploaded %}<p role="status">Файл передан на проверку. После её завершения <a href="{{ card_url }}">обновите карточку</a>.</p>{% endif %}
+{% if options.files %}
+<form method="post" action="{{ card_url }}">{% csrf_token %}
+<input type="hidden" name="base_revision" value="{{ item.revision }}">
+<label>Доказательство<select name="evidence" required><option value="">Выберите свой файл</option>
+{% for id,name,digest in options.files %}<option value="{{ id }}">{{ name }} · {{ digest|slice:":10" }}</option>{% endfor %}
+</select></label>
+<label>Описание результата<textarea required maxlength="4000" name="result" rows="4">{{ request.POST.result }}</textarea></label>
+<button class="primary">Сдать ревизию № {{ item.revision|add:1 }}</button>
+</form>
+{% else %}<p class="muted">Нет ваших проверенных файлов в этой команде.</p>{% endif %}
+{% endif %}
+<h3>История ревизий</h3>
+{% for row,author in history %}
+<article><strong>Ревизия № {{ row.number }}</strong><small>{{ author }} · {{ row.created_at|date:"j E Y, H:i" }} UTC</small>
+<p>{{ row.result|linebreaksbr }}</p>
+{% if row.evidence %}<a href="/files/{{ org.id }}/{{ item.team }}/{{ row.evidence }}/">Скачать доказательство</a><small>SHA-256 · {{ row.sha256 }}</small>{% endif %}
+</article>
+{% empty %}<p class="muted">Пока нет сданных результатов.</p>{% endfor %}
+{% if newer %}<a href="{{ card_url }}&page={{ newer }}">Новее</a>{% endif %}
+{% if older %}<a href="{{ card_url }}&page={{ older }}">Ранее</a>{% endif %}

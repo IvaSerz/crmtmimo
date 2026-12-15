@@ -1,0 +1,3 @@
+# SQLite only. Replace paths and set a private destination outside the web root.
+# Example interval, not an SLA. Collect stdout separately and alert on nonzero exit.
+17 * * * * cd /home/ACCOUNT/platform && umask 077 && /home/ACCOUNT/venv/bin/python -m recovery backup --directory /home/ACCOUNT/secure-backups

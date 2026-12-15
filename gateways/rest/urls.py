@@ -1,0 +1,68 @@
+from django.urls import include, path
+from drf_spectacular.views import SpectacularJSONAPIView
+
+from . import accounts as a, organizations as o, resources as r
+from . import schema  # Register the session scheme before OpenAPI introspection.
+from . import agents, metrics, tasks
+
+tenant_routes = [
+    path("agent-grants/", agents.Grants.as_view()),
+    path("agent-grants/<uuid:grant_id>/", agents.Revoke.as_view()),
+    path("agent-grants/<uuid:grant_id>/scopes/<str:scope>/", agents.RevokeScope.as_view()),
+    path("sources/tasks.acceptances/", metrics.Decisions.as_view()),
+    path("metrics/accepted_count/", metrics.Count.as_view()),
+    path("tasks/", tasks.Tasks.as_view()),
+    path("tasks/<uuid:task>/", tasks.Task.as_view()),
+    path("tasks/<uuid:task>/revisions/", tasks.Revisions.as_view()),
+    path("tasks/<uuid:task>/reviewer/", tasks.Reviewer.as_view()),
+    path("tasks/<uuid:task>/reviews/", tasks.Reviews.as_view()),
+    path("tasks/<uuid:task>/acceptance/", tasks.Acceptance.as_view()),
+    path("", o.Organization.as_view()),
+    path("members/", o.Members.as_view()),
+    path("members/<uuid:member>/", o.Member.as_view()),
+    path("invitations/", o.Invitations.as_view()),
+    path("teams/", o.Teams.as_view()),
+    path("teams/<uuid:team>/", o.Team.as_view()),
+    path("teams/<uuid:team>/members/", o.TeamMembers.as_view()),
+    path("teams/<uuid:team>/members/<uuid:member>/", o.TeamMembership.as_view()),
+    path("teams/<uuid:team>/archive/", r.Archived.as_view()),
+    path("teams/<uuid:team>/files/", r.Files.as_view()),
+    path("teams/<uuid:team>/files/<uuid:file_id>/", r.Download.as_view()),
+    path("roles/", o.Roles.as_view()),
+    path("roles/<uuid:role>/", o.Role.as_view()),
+    path("roles/<uuid:role>/members/<uuid:member>/", o.Assignment.as_view()),
+    path("modules/", o.Modules.as_view()),
+    path("modules/<slug:key>/", o.Module.as_view()),
+    path("module-history/", o.Transitions.as_view()),
+    path("objects/", r.Objects.as_view()),
+    path("objects/<uuid:obj>/", r.Object.as_view()),
+    path("objects/<uuid:obj>/links/", r.Links.as_view()),
+    path("objects/<uuid:obj>/archive/", r.Archive.as_view()),
+    path("objects/<uuid:obj>/restore/", r.Restore.as_view()),
+    path("links/<uuid:edge>/", r.Link.as_view()),
+    path("audit/", r.Audit.as_view()),
+    path("directory/", r.Directory.as_view()),
+    path("directory/export/", r.DirectoryExport.as_view()),
+    path("directory/<uuid:team>/", r.Profile.as_view()),
+]
+
+urlpatterns = [
+    path("agent/scopes/", agents.AgentScopes.as_view()),
+    path("agent/tasks/", agents.AgentTasks.as_view()),
+    path("agent/tasks/<uuid:task>/", agents.AgentTask.as_view()),
+    path("", a.Index.as_view()),
+    path("schema/", SpectacularJSONAPIView.as_view(), name="schema"),
+    path("session/", a.Session.as_view()),
+    path("session/login/", a.Login.as_view()),
+    path("session/setup/", a.Setup.as_view()),
+    path("session/verify/", a.Verify.as_view()),
+    path("session/logout/", a.Logout.as_view()),
+    path("session/codes/", a.Codes.as_view()),
+    path("sessions/", a.Sessions.as_view()),
+    path("sessions/<uuid:session_id>/", a.Revoke.as_view()),
+    path("password/reset/", a.Reset.as_view()),
+    path("password/confirm/", a.Confirm.as_view()),
+    path("invitations/accept/", a.Accept.as_view()),
+    path("organizations/", o.Organizations.as_view()),
+    path("organizations/<uuid:org>/", include(tenant_routes)),
+]

@@ -1,0 +1,14 @@
+{
+  "private": true,
+  "scripts": {
+    "build": "tsc --noEmit && esbuild frontend/src/app.ts --bundle --target=es2020 --minify --outfile=frontend/static/app.js",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "esbuild": "^0.28.2",
+    "htmx.org": "^2.0.11",
+    "lucide": "^1.91.0",
+    "typescript": "^5.9.3"
+  }
+}

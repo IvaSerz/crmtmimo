@@ -1,0 +1,37 @@
+<h3>Проверка и приёмка</h3>
+{% if item.accepted %}<p role="status"><strong>Задача принята · ревизия № {{ item.revision }}</strong></p>
+{% elif reviewer_name %}<p>Проверяющий — {{ reviewer_name }}</p>
+{% else %}<p class="muted">Проверяющий не назначен.</p>{% endif %}
+{% if reviewers %}
+<form method="post" action="{{ card_url }}">{% csrf_token %}
+<input type="hidden" name="action" value="reviewer">
+<label>Проверяющий<select name="reviewer" required><option value="">Выберите участника команды</option>
+{% for id,email in reviewers %}<option value="{{ id }}" {% if item.reviewer == id %}selected{% endif %}>{{ email }}</option>{% endfor %}</select></label>
+<small>При смене проверяющего понадобится новое заключение.</small>
+<button class="primary">Назначить проверяющего</button></form>
+{% elif reviewers != None %}<small>Нужен участник команды с доступом к её файлам, который не ставил и не выполняет задачу.</small>{% endif %}
+{% if needs_factor %}<p>Для проверки и приёмки <a href="/auth/">войдите заново с 2FA</a> за последние 15 минут.</p>{% endif %}
+{% if can_review and not newer %}
+<form method="post" action="{{ card_url }}">{% csrf_token %}
+<input type="hidden" name="action" value="check"><input type="hidden" name="revision" value="{{ item.revision }}">
+<label>Проверка ревизии № {{ item.revision }}<select name="passed" required>
+<option value="">Сверьте доказательство с ожидаемым результатом</option>
+<option value="yes">Соответствует</option><option value="no">Нужна доработка</option></select></label>
+<label>Пояснение<textarea required maxlength="2000" rows="3" name="explanation"></textarea></label>
+<button class="primary">Сохранить проверку</button>
+</form>
+{% if approved_review %}
+<details><summary>Принять задачу</summary>
+<form method="post" action="{{ card_url }}">{% csrf_token %}
+<input type="hidden" name="action" value="accept"><input type="hidden" name="revision" value="{{ item.revision }}">
+<input type="hidden" name="review" value="{{ approved_review }}">
+<p>После приёмки ревизии № {{ item.revision }} нельзя будет сдать новый результат или изменить решение.</p>
+<button class="primary">Подтвердить приёмку</button></form></details>
+{% endif %}
+{% endif %}
+{% if checks %}<h3>Последние проверки</h3>{% endif %}
+{% for check,author in checks %}
+<article><strong>№ {{ check.revision }} · {{ check.passed|yesno:"Соответствует,Нужна доработка" }}</strong>
+<small>{{ author }} · {{ check.created_at|date:"j E Y, H:i" }} UTC</small>
+<p>{{ check.explanation|linebreaksbr }}</p></article>
+{% endfor %}

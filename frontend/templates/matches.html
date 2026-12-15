@@ -1,0 +1,5 @@
+{% for key, item in matches.items %}<a class="row" href="{{ base }}{{ key }}/"><i data-lucide="{{ item.1 }}"></i>{{ item.0 }}</a>{% endfor %}
+{% for t in found %}<a class="row" href="{{ base }}teams/?team={{ t.id }}"><i data-lucide="users"></i>{{ t.name }}</a>{% endfor %}
+{% for person in people %}<a class="row" href="{{ base }}members/?q={{ person.email|urlencode }}"><i data-lucide="contact"></i>{{ person.email }}</a>{% endfor %}
+{% if tasks %}{% include "rows.html" with type="tasks" items=tasks %}{% endif %}
+{% if not found and not people and not matches and not tasks %}<p>Ничего не найдено</p>{% endif %}

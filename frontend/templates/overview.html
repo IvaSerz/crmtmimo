@@ -1,0 +1,12 @@
+<section class="hero"><div><p><i data-lucide="calendar-days"></i>{{ today|date:"l, j E Y" }}</p>
+<h2>{{ org.name }}</h2></div>
+<div class="metrics">{% for key, item in metrics.items %}<a href="{{ base }}{{ key }}/"><i data-lucide="{{ item.1 }}"></i>{{ item.0 }} <b>{{ item.2 }}</b></a>{% endfor %}</div></section>
+<div class="columns">
+{% if "teams" in nav %}<section><header><h2>Команды</h2><a href="{{ base }}teams/">Все команды <i data-lucide="arrow-up-right"></i></a></header>
+{% include "rows.html" with items=teams type="teams" %}</section>{% endif %}
+{% if "audit" in admin %}<section><header><h2>Последние события</h2><a href="{{ base }}audit/">Журнал <i data-lucide="arrow-up-right"></i></a></header>
+{% include "rows.html" with items=events type="audit" %}</section>
+{% elif "members" in nav %}<section><header><h2>Участники</h2><a href="{{ base }}members/">Все участники <i data-lucide="arrow-up-right"></i></a></header>
+{% include "rows.html" with items=members type="members" %}</section>{% endif %}
+{% if not metrics %}<p>Нет доступных разделов. Обратитесь к администратору организации для назначения роли.</p>{% endif %}
+</div>

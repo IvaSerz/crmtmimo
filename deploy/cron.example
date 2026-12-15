@@ -1,0 +1,3 @@
+# Linux user crontab. Replace both absolute paths with the actual installation.
+# In the Timeweb panel use the command alone with a one-minute schedule.
+* * * * * /home/ACCOUNT/venv/bin/python /home/ACCOUNT/platform/manage.py run_jobs --limit 50 --seconds 40

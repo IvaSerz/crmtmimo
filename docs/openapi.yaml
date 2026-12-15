@@ -1,0 +1,5048 @@
+openapi: 3.0.3
+info:
+  title: ТИМиМО / КАИРО
+  version: 1.0.0 (v1)
+  description: Session cookie + X-CSRFToken. GET /api/v1/session/ before login and
+    after rotation.
+paths:
+  /api/v1/:
+    get:
+      operationId: api_index
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Index'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+  /api/v1/agent/scopes/:
+    get:
+      operationId: agent_scopes
+      tags:
+      - agent
+      security:
+      - agentBearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Scopes'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+  /api/v1/agent/tasks/:
+    get:
+      operationId: agent_tasks_list
+      tags:
+      - agent
+      security:
+      - agentBearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentList'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+  /api/v1/agent/tasks/{task}/:
+    get:
+      operationId: agent_tasks_get
+      parameters:
+      - in: path
+        name: task
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - agent
+      security:
+      - agentBearer: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentDetail'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+  /api/v1/invitations/accept/:
+    post:
+      operationId: invitations_accept_create
+      tags:
+      - invitations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcceptInviteRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+  /api/v1/organizations/:
+    get:
+      operationId: organizations_list
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          maximum: 2147483648
+          minimum: 0
+          format: int64
+          default: 0
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 120
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NamedPage'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+    post:
+      operationId: organizations_create
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewOrganizationRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Identifier'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+  /api/v1/organizations/{org}/:
+    get:
+      operationId: organizations_retrieve
+      parameters:
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Named'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+  /api/v1/organizations/{org}/agent-grants/:
+    get:
+      operationId: agent_grants_list
+      parameters:
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ActiveGrant'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+    post:
+      operationId: agent_issue
+      parameters:
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestGrantRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssuedGrant'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+  /api/v1/organizations/{org}/agent-grants/{grant_id}/:
+    delete:
+      operationId: agent_revoke
+      parameters:
+      - in: path
+        name: grant_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+  /api/v1/organizations/{org}/agent-grants/{grant_id}/scopes/{scope}/:
+    delete:
+      operationId: agent_revoke_scope
+      parameters:
+      - in: path
+        name: grant_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: scope
+        schema:
+          type: string
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+  /api/v1/organizations/{org}/audit/:
+    get:
+      operationId: audit_list
+      parameters:
+      - in: query
+        name: action
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      - in: query
+        name: correlation
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          maximum: 2147483648
+          minimum: 0
+          format: int64
+          default: 0
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditEntryPage'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+  /api/v1/organizations/{org}/directory/:
+    get:
+      operationId: directory_list
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          maximum: 2147483648
+          minimum: 0
+          format: int64
+          default: 0
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 120
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntryPage'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+  /api/v1/organizations/{org}/directory/{team}/:
+    put:
+      operationId: organizations_directory_update
+      parameters:
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: team
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+  /api/v1/organizations/{org}/directory/export/:
+    get:
+      operationId: directory_export
+      parameters:
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Entry'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+  /api/v1/organizations/{org}/invitations/:
+    post:
+      operationId: organizations_invitations_create
+      parameters:
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accepted'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+  /api/v1/organizations/{org}/links/{edge}/:
+    delete:
+      operationId: organizations_links_destroy
+      parameters:
+      - in: path
+        name: edge
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+  /api/v1/organizations/{org}/members/:
+    get:
+      operationId: members_list
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          maximum: 2147483648
+          minimum: 0
+          format: int64
+          default: 0
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 120
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberPage'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+  /api/v1/organizations/{org}/members/{member}/:
+    delete:
+      operationId: organizations_members_destroy
+      parameters:
+      - in: path
+        name: member
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+  /api/v1/organizations/{org}/metrics/accepted_count/:
+    get:
+      operationId: task_accepted_count
+      parameters:
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date-time
+        required: true
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date-time
+        required: true
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetricResult'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+  /api/v1/organizations/{org}/module-history/:
+    get:
+      operationId: module_history_list
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          maximum: 2147483648
+          minimum: 0
+          format: int64
+          default: 0
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransitionPage'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+  /api/v1/organizations/{org}/modules/:
+    get:
+      operationId: modules_list
+      parameters:
+      - in: query
+        name: enabled
+        schema:
+          enum:
+          - 'true'
+          - 'false'
+          type: string
+          x-spec-enum-id: 431107fbb18f64db
+          minLength: 1
+        description: |-
+          * `true` - true
+          * `false` - false
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          maximum: 2147483648
+          minimum: 0
+          format: int64
+          default: 0
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModulePage'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+  /api/v1/organizations/{org}/modules/{key}/:
+    put:
+      operationId: organizations_modules_update
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SwitchRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+  /api/v1/organizations/{org}/objects/:
+    get:
+      operationId: objects_list
+      parameters:
+      - in: query
+        name: kind
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 80
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          maximum: 2147483648
+          minimum: 0
+          format: int64
+          default: 0
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: team
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObjectInfoPage'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+    post:
+      operationId: organizations_objects_create
+      parameters:
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObjectInfo'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+  /api/v1/organizations/{org}/objects/{obj}/:
+    get:
+      operationId: organizations_objects_retrieve
+      parameters:
+      - in: path
+        name: obj
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObjectInfo'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+  /api/v1/organizations/{org}/objects/{obj}/archive/:
+    post:
+      operationId: organizations_objects_archive_create
+      parameters:
+      - in: path
+        name: obj
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RevisionRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObjectInfo'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+  /api/v1/organizations/{org}/objects/{obj}/links/:
+    get:
+      operationId: object_links_list
+      parameters:
+      - in: query
+        name: kind
+        schema:
+          enum:
+          - part_of
+          - depends_on
+          - blocks
+          - uses
+          - confirms
+          - refutes
+          - cites
+          - implements
+          - documents
+          - checks
+          - result_of
+          - version_of
+          - data_source
+          - related
+          type: string
+          x-spec-enum-id: 09c1cb042fd5ee4e
+          minLength: 1
+        description: |-
+          * `part_of` - Является частью
+          * `depends_on` - Зависит от
+          * `blocks` - Блокирует
+          * `uses` - Использует
+          * `confirms` - Подтверждает
+          * `refutes` - Опровергает
+          * `cites` - Цитирует
+          * `implements` - Реализует
+          * `documents` - Документирует
+          * `checks` - Проверяет
+          * `result_of` - Является результатом
+          * `version_of` - Является версией
+          * `data_source` - Является источником данных
+          * `related` - Связан с
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+      - in: path
+        name: obj
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          maximum: 2147483648
+          minimum: 0
+          format: int64
+          default: 0
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinkPage'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+    post:
+      operationId: organizations_objects_links_create
+      parameters:
+      - in: path
+        name: obj
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewLinkRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Link'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+  /api/v1/organizations/{org}/objects/{obj}/restore/:
+    post:
+      operationId: organizations_objects_restore_create
+      parameters:
+      - in: path
+        name: obj
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RevisionRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObjectInfo'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+  /api/v1/organizations/{org}/roles/:
+    get:
+      operationId: roles_list
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          maximum: 2147483648
+          minimum: 0
+          format: int64
+          default: 0
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 120
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RolePage'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+    post:
+      operationId: organizations_roles_create
+      parameters:
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewRoleRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Identifier'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+  /api/v1/organizations/{org}/roles/{role}/:
+    put:
+      operationId: organizations_roles_update
+      parameters:
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: role
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleUpdateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+    delete:
+      operationId: organizations_roles_destroy
+      parameters:
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: role
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+  /api/v1/organizations/{org}/roles/{role}/members/{member}/:
+    put:
+      operationId: organizations_roles_members_update
+      parameters:
+      - in: path
+        name: member
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: role
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+    delete:
+      operationId: organizations_roles_members_destroy
+      parameters:
+      - in: path
+        name: member
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: role
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+  /api/v1/organizations/{org}/sources/tasks.acceptances/:
+    get:
+      operationId: task_acceptances_read
+      parameters:
+      - in: query
+        name: cursor
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 2048
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: fields
+        schema:
+          type: string
+          minLength: 1
+          default: title,team_id,accepted_at
+          maxLength: 128
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date-time
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DecisionPage'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+  /api/v1/organizations/{org}/tasks/:
+    get:
+      operationId: tasks_list
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          maximum: 2147483648
+          minimum: 0
+          format: int64
+          default: 0
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 120
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskInfoPage'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+    post:
+      operationId: organizations_tasks_create
+      parameters:
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewTaskRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Identifier'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+  /api/v1/organizations/{org}/tasks/{task}/:
+    get:
+      operationId: tasks_detail
+      parameters:
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: task
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskInfo'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+  /api/v1/organizations/{org}/tasks/{task}/acceptance/:
+    post:
+      operationId: task_accept
+      parameters:
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: task
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcceptInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Identifier'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+  /api/v1/organizations/{org}/tasks/{task}/reviewer/:
+    put:
+      operationId: task_reviewer_assign
+      parameters:
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: task
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewerInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+  /api/v1/organizations/{org}/tasks/{task}/reviews/:
+    get:
+      operationId: task_reviews_list
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          maximum: 2147483648
+          minimum: 0
+          format: int64
+          default: 0
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: task
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewInfoPage'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+    post:
+      operationId: task_check
+      parameters:
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: task
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewInfo'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+  /api/v1/organizations/{org}/tasks/{task}/revisions/:
+    get:
+      operationId: task_revisions_list
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          maximum: 2147483648
+          minimum: 0
+          format: int64
+          default: 0
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: task
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskRevisionPage'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+    post:
+      operationId: task_submit
+      parameters:
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: task
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmissionRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskRevision'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+  /api/v1/organizations/{org}/teams/:
+    get:
+      operationId: teams_list
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          maximum: 2147483648
+          minimum: 0
+          format: int64
+          default: 0
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 120
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NamedPage'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+    post:
+      operationId: organizations_teams_create
+      parameters:
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewTeamRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Identifier'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+  /api/v1/organizations/{org}/teams/{team}/:
+    get:
+      operationId: organizations_teams_retrieve
+      parameters:
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: team
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Named'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+  /api/v1/organizations/{org}/teams/{team}/archive/:
+    get:
+      operationId: team_archive_list
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          maximum: 2147483648
+          minimum: 0
+          format: int64
+          default: 0
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: team
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObjectInfoPage'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+  /api/v1/organizations/{org}/teams/{team}/files/:
+    get:
+      operationId: team_files_list
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          maximum: 2147483648
+          minimum: 0
+          format: int64
+          default: 0
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 120
+      - in: path
+        name: team
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileInfoPage'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+    post:
+      operationId: organizations_teams_files_create
+      parameters:
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: team
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+      tags:
+      - organizations
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UploadRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileInfo'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+  /api/v1/organizations/{org}/teams/{team}/files/{file_id}/:
+    get:
+      operationId: organizations_teams_files_retrieve
+      parameters:
+      - in: path
+        name: file_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: team
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+  /api/v1/organizations/{org}/teams/{team}/members/:
+    get:
+      operationId: team_members_list
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          maximum: 2147483648
+          minimum: 0
+          format: int64
+          default: 0
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 120
+      - in: path
+        name: team
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberPage'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+  /api/v1/organizations/{org}/teams/{team}/members/{member}/:
+    put:
+      operationId: organizations_teams_members_update
+      parameters:
+      - in: path
+        name: member
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: team
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+    delete:
+      operationId: organizations_teams_members_destroy
+      parameters:
+      - in: path
+        name: member
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: org
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: team
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+      tags:
+      - organizations
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+  /api/v1/password/confirm/:
+    post:
+      operationId: password_confirm_create
+      tags:
+      - password
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmResetRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+  /api/v1/password/reset/:
+    post:
+      operationId: password_reset_create
+      tags:
+      - password
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accepted'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+  /api/v1/session/:
+    get:
+      operationId: session_retrieve
+      tags:
+      - session
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionInfo'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+  /api/v1/session/codes/:
+    post:
+      operationId: session_codes_create
+      tags:
+      - session
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Codes'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+  /api/v1/session/login/:
+    post:
+      operationId: session_login_create
+      tags:
+      - session
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+  /api/v1/session/logout/:
+    post:
+      operationId: session_logout_create
+      tags:
+      - session
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+  /api/v1/session/setup/:
+    post:
+      operationId: session_setup_create
+      tags:
+      - session
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+  /api/v1/session/verify/:
+    post:
+      operationId: session_verify_create
+      tags:
+      - session
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FactorRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+      parameters:
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+  /api/v1/sessions/:
+    get:
+      operationId: sessions_list
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          maximum: 2147483648
+          minimum: 0
+          format: int64
+          default: 0
+      tags:
+      - sessions
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActiveSessionPage'
+          description: ''
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+  /api/v1/sessions/{session_id}/:
+    delete:
+      operationId: sessions_destroy
+      parameters:
+      - in: path
+        name: session_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: X-CSRFToken
+        in: header
+        required: true
+        schema:
+          type: string
+      tags:
+      - sessions
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          $ref: '#/components/responses/invalid_input'
+        '401':
+          $ref: '#/components/responses/authentication_required'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/not_found'
+        '405':
+          $ref: '#/components/responses/method_not_allowed'
+        '406':
+          $ref: '#/components/responses/not_acceptable'
+        '429':
+          $ref: '#/components/responses/rate_limited'
+        '500':
+          $ref: '#/components/responses/internal_error'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '413':
+          $ref: '#/components/responses/too_large'
+        '415':
+          $ref: '#/components/responses/unsupported_media_type'
+components:
+  schemas:
+    AcceptInputRequest:
+      type: object
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        review:
+          type: string
+          format: uuid
+      required:
+      - review
+      - revision
+    AcceptInviteRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 128
+        password:
+          type: string
+          minLength: 1
+          default: ''
+          maxLength: 1024
+      required:
+      - token
+    Accepted:
+      type: object
+      properties:
+        accepted:
+          type: boolean
+      required:
+      - accepted
+    ActiveGrant:
+      type: object
+      properties:
+        scopes:
+          type: array
+          items:
+            enum:
+            - tasks.list
+            - tasks.get
+            type: string
+            description: |-
+              * `tasks.list` - tasks.list
+              * `tasks.get` - tasks.get
+            x-spec-enum-id: 9691796951d515eb
+        id:
+          type: string
+          format: uuid
+        expires_at:
+          type: string
+          format: date-time
+        remaining:
+          type: integer
+        tasks:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - expires_at
+      - id
+      - remaining
+      - scopes
+      - tasks
+    ActiveSession:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        current:
+          type: boolean
+        started:
+          type: string
+          format: date-time
+        expires:
+          type: string
+          format: date-time
+        verified:
+          type: boolean
+      required:
+      - current
+      - expires
+      - id
+      - started
+      - verified
+    ActiveSessionPage:
+      type: object
+      properties:
+        count:
+          type: integer
+          minimum: 0
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActiveSession'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    AgentDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        accepted:
+          type: boolean
+        revision:
+          type: integer
+        expected_result:
+          type: string
+      required:
+      - accepted
+      - expected_result
+      - id
+      - revision
+      - title
+    AgentList:
+      type: object
+      properties:
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentSummary'
+      required:
+      - tasks
+    AgentSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        accepted:
+          type: boolean
+        revision:
+          type: integer
+      required:
+      - accepted
+      - id
+      - revision
+      - title
+    AuditEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        position:
+          type: integer
+        correlation:
+          type: string
+          format: uuid
+        actor:
+          type: string
+          format: uuid
+        action:
+          type: string
+        at:
+          type: string
+          format: date-time
+        target:
+          type: string
+          format: uuid
+        related:
+          type: string
+          format: uuid
+          nullable: true
+        previous:
+          type: string
+        digest:
+          type: string
+        legacy:
+          type: boolean
+      required:
+      - action
+      - actor
+      - at
+      - correlation
+      - digest
+      - id
+      - legacy
+      - position
+      - previous
+      - related
+      - target
+    AuditEntryPage:
+      type: object
+      properties:
+        count:
+          type: integer
+          minimum: 0
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditEntry'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    CheckInputRequest:
+      type: object
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        passed:
+          type: boolean
+        explanation:
+          type: string
+          minLength: 1
+          maxLength: 2000
+      required:
+      - explanation
+      - passed
+      - revision
+    Codes:
+      type: object
+      properties:
+        backup_codes:
+          type: array
+          items:
+            type: string
+      required:
+      - backup_codes
+    ConfirmResetRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 128
+        password:
+          type: string
+          minLength: 1
+          maxLength: 1024
+      required:
+      - password
+      - token
+    DecisionFields:
+      type: object
+      properties:
+        title:
+          type: string
+        team_id:
+          type: string
+          format: uuid
+        accepted_at:
+          type: string
+          format: date-time
+    DecisionPage:
+      type: object
+      properties:
+        source:
+          type: string
+        version:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: string
+        snapshot:
+          type: string
+          format: uuid
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/DecisionRow'
+        next_cursor:
+          type: string
+          nullable: true
+      required:
+      - fields
+      - next_cursor
+      - rows
+      - snapshot
+      - source
+      - version
+    DecisionRow:
+      type: object
+      properties:
+        reference:
+          $ref: '#/components/schemas/SourceRef'
+        values:
+          $ref: '#/components/schemas/DecisionFields'
+      required:
+      - reference
+      - values
+    EmailRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+      required:
+      - email
+    Entry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+      required:
+      - description
+      - id
+      - name
+    EntryPage:
+      type: object
+      properties:
+        count:
+          type: integer
+          minimum: 0
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Entry'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    FactorRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 32
+      required:
+      - code
+    FileInfo:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        size:
+          type: integer
+        sha256:
+          type: string
+        state:
+          type: string
+      required:
+      - id
+      - name
+      - sha256
+      - size
+      - state
+    FileInfoPage:
+      type: object
+      properties:
+        count:
+          type: integer
+          minimum: 0
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/FileInfo'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    Identifier:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+      required:
+      - id
+    Index:
+      type: object
+      properties:
+        version:
+          type: string
+        session:
+          type: string
+        organizations:
+          type: string
+        schema:
+          type: string
+      required:
+      - organizations
+      - schema
+      - session
+      - version
+    IssuedGrant:
+      type: object
+      properties:
+        scopes:
+          type: array
+          items:
+            enum:
+            - tasks.list
+            - tasks.get
+            type: string
+            description: |-
+              * `tasks.list` - tasks.list
+              * `tasks.get` - tasks.get
+            x-spec-enum-id: 9691796951d515eb
+        id:
+          type: string
+          format: uuid
+        expires_at:
+          type: string
+          format: date-time
+        remaining:
+          type: integer
+        token:
+          type: string
+      required:
+      - expires_at
+      - id
+      - remaining
+      - scopes
+      - token
+    Link:
+      type: object
+      properties:
+        target:
+          type: string
+          format: uuid
+        kind:
+          enum:
+          - part_of
+          - depends_on
+          - blocks
+          - uses
+          - confirms
+          - refutes
+          - cites
+          - implements
+          - documents
+          - checks
+          - result_of
+          - version_of
+          - data_source
+          - related
+          type: string
+          description: |-
+            * `part_of` - Является частью
+            * `depends_on` - Зависит от
+            * `blocks` - Блокирует
+            * `uses` - Использует
+            * `confirms` - Подтверждает
+            * `refutes` - Опровергает
+            * `cites` - Цитирует
+            * `implements` - Реализует
+            * `documents` - Документирует
+            * `checks` - Проверяет
+            * `result_of` - Является результатом
+            * `version_of` - Является версией
+            * `data_source` - Является источником данных
+            * `related` - Связан с
+          x-spec-enum-id: 09c1cb042fd5ee4e
+        id:
+          type: string
+          format: uuid
+        source:
+          type: string
+          format: uuid
+      required:
+      - id
+      - kind
+      - source
+      - target
+    LinkPage:
+      type: object
+      properties:
+        count:
+          type: integer
+          minimum: 0
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Link'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        password:
+          type: string
+          minLength: 1
+          maxLength: 1024
+        enroll:
+          type: boolean
+          default: false
+      required:
+      - email
+      - password
+    Member:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+      required:
+      - email
+      - id
+    MemberPage:
+      type: object
+      properties:
+        count:
+          type: integer
+          minimum: 0
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Member'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    MetricResult:
+      type: object
+      properties:
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+        metric:
+          type: string
+        value:
+          type: integer
+        unit:
+          type: string
+        formula_version:
+          type: string
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/SourceRef'
+        complete:
+          type: boolean
+      required:
+      - complete
+      - end
+      - formula_version
+      - metric
+      - sources
+      - start
+      - unit
+      - value
+    Module:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        key:
+          type: string
+        version:
+          type: string
+      required:
+      - enabled
+      - key
+      - version
+    ModulePage:
+      type: object
+      properties:
+        count:
+          type: integer
+          minimum: 0
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Module'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    Named:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
+    NamedPage:
+      type: object
+      properties:
+        count:
+          type: integer
+          minimum: 0
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Named'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    NewLinkRequest:
+      type: object
+      properties:
+        target:
+          type: string
+          format: uuid
+        kind:
+          enum:
+          - part_of
+          - depends_on
+          - blocks
+          - uses
+          - confirms
+          - refutes
+          - cites
+          - implements
+          - documents
+          - checks
+          - result_of
+          - version_of
+          - data_source
+          - related
+          type: string
+          description: |-
+            * `part_of` - Является частью
+            * `depends_on` - Зависит от
+            * `blocks` - Блокирует
+            * `uses` - Использует
+            * `confirms` - Подтверждает
+            * `refutes` - Опровергает
+            * `cites` - Цитирует
+            * `implements` - Реализует
+            * `documents` - Документирует
+            * `checks` - Проверяет
+            * `result_of` - Является результатом
+            * `version_of` - Является версией
+            * `data_source` - Является источником данных
+            * `related` - Связан с
+          x-spec-enum-id: 09c1cb042fd5ee4e
+      required:
+      - kind
+      - target
+    NewOrganizationRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 160
+        administrator_id:
+          type: string
+          format: uuid
+      required:
+      - administrator_id
+      - name
+    NewRoleRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        rules:
+          type: object
+          additionalProperties:
+            type: boolean
+        team:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - name
+      - rules
+    NewTaskRequest:
+      type: object
+      properties:
+        team:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+          maxLength: 180
+        expected_result:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        assignees:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - assignees
+      - expected_result
+      - team
+      - title
+    NewTeamRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+      required:
+      - name
+    ObjectInfo:
+      type: object
+      properties:
+        kind:
+          type: string
+          maxLength: 80
+        team:
+          type: string
+          format: uuid
+        local_id:
+          type: string
+          format: uuid
+        ref:
+          $ref: '#/components/schemas/Reference'
+        archived_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - archived_at
+      - kind
+      - local_id
+      - ref
+      - team
+    ObjectInfoPage:
+      type: object
+      properties:
+        count:
+          type: integer
+          minimum: 0
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ObjectInfo'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    PasswordRequest:
+      type: object
+      properties:
+        password:
+          type: string
+          minLength: 1
+          maxLength: 1024
+      required:
+      - password
+    ProfileRequest:
+      type: object
+      properties:
+        description:
+          type: string
+          maxLength: 500
+      required:
+      - description
+    Reference:
+      type: object
+      properties:
+        revision:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+        object_id:
+          type: string
+          format: uuid
+      required:
+      - object_id
+      - revision
+    RegisterRequest:
+      type: object
+      properties:
+        kind:
+          type: string
+          minLength: 1
+          maxLength: 80
+        team:
+          type: string
+          format: uuid
+        local_id:
+          type: string
+          format: uuid
+      required:
+      - kind
+      - local_id
+      - team
+    RequestGrantRequest:
+      type: object
+      properties:
+        scopes:
+          type: array
+          items:
+            enum:
+            - tasks.list
+            - tasks.get
+            type: string
+            description: |-
+              * `tasks.list` - tasks.list
+              * `tasks.get` - tasks.get
+            x-spec-enum-id: 9691796951d515eb
+          maxItems: 2
+          minItems: 1
+        task_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 25
+          minItems: 1
+      required:
+      - scopes
+      - task_ids
+    ReviewInfo:
+      type: object
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        passed:
+          type: boolean
+        explanation:
+          type: string
+          maxLength: 2000
+        id:
+          type: string
+          format: uuid
+        reviewer:
+          type: string
+          format: uuid
+        criterion:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - criterion
+      - explanation
+      - id
+      - passed
+      - reviewer
+      - revision
+    ReviewInfoPage:
+      type: object
+      properties:
+        count:
+          type: integer
+          minimum: 0
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReviewInfo'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    ReviewerInputRequest:
+      type: object
+      properties:
+        reviewer:
+          type: string
+          format: uuid
+      required:
+      - reviewer
+    RevisionRequest:
+      type: object
+      properties:
+        revision:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+      required:
+      - revision
+    Role:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        rules:
+          type: object
+          additionalProperties:
+            type: boolean
+        team:
+          type: string
+          format: uuid
+          nullable: true
+        system:
+          type: boolean
+        assigned_to:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - assigned_to
+      - id
+      - name
+      - rules
+      - system
+      - team
+    RolePage:
+      type: object
+      properties:
+        count:
+          type: integer
+          minimum: 0
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    RoleUpdateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        rules:
+          type: object
+          additionalProperties:
+            type: boolean
+      required:
+      - name
+      - rules
+    Scopes:
+      type: object
+      properties:
+        scopes:
+          type: array
+          items:
+            enum:
+            - tasks.list
+            - tasks.get
+            type: string
+            description: |-
+              * `tasks.list` - tasks.list
+              * `tasks.get` - tasks.get
+            x-spec-enum-id: 9691796951d515eb
+      required:
+      - scopes
+    SessionInfo:
+      type: object
+      properties:
+        authenticated:
+          type: boolean
+        csrf:
+          type: string
+        user_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - authenticated
+      - csrf
+      - user_id
+    SourceRef:
+      type: object
+      properties:
+        object_id:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+      required:
+      - object_id
+      - revision
+    Step:
+      type: object
+      properties:
+        step:
+          enum:
+          - email
+          - factor
+          - confirm
+          - authenticated
+          type: string
+          description: |-
+            * `email` - email
+            * `factor` - factor
+            * `confirm` - confirm
+            * `authenticated` - authenticated
+          x-spec-enum-id: 2ec29c2dadc9c6bf
+        secret:
+          type: string
+        uri:
+          type: string
+        backup_codes:
+          type: array
+          items:
+            type: string
+      required:
+      - step
+    SubmissionRequest:
+      type: object
+      properties:
+        base_revision:
+          type: integer
+          minimum: 0
+        evidence:
+          type: string
+          format: uuid
+        result:
+          type: string
+          minLength: 1
+          maxLength: 4000
+      required:
+      - base_revision
+      - evidence
+      - result
+    SwitchRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+      required:
+      - enabled
+    TaskInfo:
+      type: object
+      properties:
+        team:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 180
+        expected_result:
+          type: string
+          maxLength: 4000
+        assignees:
+          type: array
+          items:
+            type: string
+            format: uuid
+        reviewer:
+          type: string
+          format: uuid
+          nullable: true
+        accepted:
+          type: boolean
+        revision:
+          type: integer
+          minimum: 0
+        id:
+          type: string
+          format: uuid
+        team_name:
+          type: string
+        author:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - accepted
+      - assignees
+      - author
+      - created_at
+      - expected_result
+      - id
+      - reviewer
+      - revision
+      - team
+      - team_name
+      - title
+    TaskInfoPage:
+      type: object
+      properties:
+        count:
+          type: integer
+          minimum: 0
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaskInfo'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    TaskRevision:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+          minimum: 1
+        author:
+          type: string
+          format: uuid
+        result:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        evidence:
+          type: string
+          format: uuid
+          nullable: true
+        sha256:
+          type: string
+          nullable: true
+      required:
+      - author
+      - created_at
+      - evidence
+      - id
+      - number
+      - result
+      - sha256
+    TaskRevisionPage:
+      type: object
+      properties:
+        count:
+          type: integer
+          minimum: 0
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaskRevision'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    TokenRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 128
+      required:
+      - token
+    Transition:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        state:
+          $ref: '#/components/schemas/Module'
+        at:
+          type: string
+          format: date-time
+        actor:
+          type: string
+          format: uuid
+      required:
+      - actor
+      - at
+      - id
+      - state
+    TransitionPage:
+      type: object
+      properties:
+        count:
+          type: integer
+          minimum: 0
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Transition'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    UploadRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+      required:
+      - file
+    ApiError:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          - fields
+          - request_id
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            request_id:
+              type: string
+              format: uuid
+            fields:
+              type: object
+              additionalProperties:
+                type: array
+                items:
+                  type: string
+  securitySchemes:
+    agentBearer:
+      type: http
+      scheme: bearer
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+  responses:
+    invalid_input:
+      description: Проверьте параметры запроса.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    authentication_required:
+      description: Войдите в систему.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    forbidden:
+      description: Запрос отклонён.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    not_found:
+      description: Ресурс не найден.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    method_not_allowed:
+      description: Метод не поддерживается.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    not_acceptable:
+      description: Формат ответа не поддерживается.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    conflict:
+      description: Операция конфликтует с текущим состоянием.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    too_large:
+      description: Превышен размер запроса.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    unsupported_media_type:
+      description: Формат запроса не поддерживается.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    rate_limited:
+      description: Слишком много запросов.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    internal_error:
+      description: Внутренняя ошибка.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    unavailable:
+      description: Сервис временно недоступен.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'

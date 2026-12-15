@@ -1,0 +1,6 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Организации · КАИРО</title>{% include "head.html" %}</head>
+<body class="access"><main><header>{% include "brand.html" %}{% include "theme.html" %}</header>
+<h1>Нет доступных организаций</h1>
+{% if create_org %}{% include "orgform.html" %}{% else %}<p>Примите приглашение в настройках аккаунта или обратитесь к администратору организации.</p>{% endif %}
+<p><a href="/auth/">Настройки аккаунта</a></p></main></body></html>

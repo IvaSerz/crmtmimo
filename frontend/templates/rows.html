@@ -1,0 +1,19 @@
+{% for row in items %}
+{% if type == "tasks" %}
+<a class="row" href="{{ base }}tasks/?task={{ row.id }}"><i data-lucide="layers"></i><div><strong>{{ row.title }}</strong><small>{{ row.team_name }} · {% if row.accepted %}Принята{% else %}Исполнителей — {{ row.assignees|length }}{% endif %}</small></div><i class="end" data-lucide="chevron-right"></i></a>
+{% elif type == "teams" %}
+<a class="row" href="{{ base }}{% if section == 'files' %}files{% else %}teams{% endif %}/?team={{ row.id }}">
+<span class="tile {% cycle 'blue' 'mint' 'violet' 'orange' 'cyan' %}"><i data-lucide="{% cycle 'layers' 'component' 'orbit' 'hexagon' 'box' %}"></i></span>
+<strong>{{ row.name }}</strong><i class="end" data-lucide="chevron-right"></i></a>
+{% elif type == "audit" %}
+<div class="row event"><span class="dot"></span><div>{{ row.label }}<small>{{ row.at|date:"j E, H:i" }} UTC{% if section == 'audit' %} · № {{ row.position }} · {{ row.target }}{% endif %}</small></div></div>
+{% elif type == "files" %}
+<a class="row" href="/files/{{ org.id }}/{{ team.id }}/{{ row.id }}/"><i data-lucide="file"></i>{{ row.name }} <small>{{ row.size|filesizeformat }}</small><i class="end" data-lucide="download"></i></a>
+{% else %}<div class="row">
+{% if type == "members" %}<span class="avatar">{{ row.email|first|upper }}</span>{{ row.email }}
+{% elif type == "objects" %}<i data-lucide="box"></i><div>{{ row.kind }}<small>{{ row.ref.object_id }}</small></div>
+{% elif type == "roles" %}<i data-lucide="shield-check"></i>{{ row.name }}<small>Назначений — {{ row.assigned_to|length }}</small>
+{% elif type == "modules" %}<i data-lucide="blocks"></i>{{ row.key }} · {{ row.version }}<small class="end">{{ row.enabled|yesno:"Включён,Отключён" }}</small>
+{% else %}<div>{{ row.name }}<small>{{ row.description }}</small></div>{% endif %}</div>
+{% endif %}
+{% empty %}<p class="muted">Нет записей</p>{% endfor %}
